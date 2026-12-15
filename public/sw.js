@@ -1,4 +1,4 @@
-const CACHE_NAME = "mitra-ai-shell-v1";
+const CACHE_NAME = "mitra-ai-shell-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/offline.html", "/icons/mitra-icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname === "/manifest.webmanifest") {
+  if (url.pathname.startsWith("/icons/") || url.pathname === "/manifest.webmanifest") {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request).then((response) => {
         if (response.ok) {

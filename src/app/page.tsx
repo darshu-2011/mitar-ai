@@ -6,14 +6,16 @@ import {
   AudioLines,
   Image as ImageIcon,
   Languages,
+  Mic,
   MessageCircle,
   Settings2,
   Video,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "./components/AppHeader";
-import { DEFAULT_SETTINGS, readSettings, type AppSettings } from "./lib/settings";
+import { createRecognition, DEFAULT_SETTINGS, readSettings, saveSettings, speak, speechErrorMessage, type AppSettings } from "./lib/settings";
 
 const actions = [
   {
@@ -47,33 +49,71 @@ const actions = [
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
   const greeted = useRef(false);
   const greetingTimeout = useRef<number | null>(null);
 
-  const sayWelcome = useCallback((language: AppSettings["language"]) => {
-    if (!("speechSynthesis" in window) || greeted.current || greetingTimeout.current !== null) return;
-    window.speechSynthesis.cancel();
-    const greeting = new SpeechSynthesisUtterance(
+  const sayWelcome = useCallback((language: AppSettings["language"], userInitiated = false) => {
+    if (!("speechSynthesis" in window) || greeted.current) return;
+    if (userInitiated && greetingTimeout.current !== null) {
+      window.clearTimeout(greetingTimeout.current);
+      greetingTimeout.current = null;
+    }
+    if (greetingTimeout.current !== null) return;
+    const text =
       language === "hi-IN"
         ? "यारा! आज मैं आपकी कैसे मदद कर सकती हूँ?"
-        : "Yaara! How can I help you today?",
-    );
-    greeting.lang = language;
-    greeting.rate = 0.96;
-    greeting.onstart = () => {
-      greeted.current = true;
-      if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
-      greetingTimeout.current = null;
-    };
-    greeting.onerror = () => {
-      greeted.current = false;
-      if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
-      greetingTimeout.current = null;
-    };
+        : "Yaara! How can I help you today?";
+    const started = speak(text, language, {
+      rate: 0.96,
+      onStart: () => {
+        greeted.current = true;
+        if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
+        greetingTimeout.current = null;
+      },
+      onError: () => {
+        greeted.current = false;
+        if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
+        greetingTimeout.current = null;
+      },
+    });
+    if (!started) return;
     greetingTimeout.current = window.setTimeout(() => { greetingTimeout.current = null; }, 1500);
-    window.speechSynthesis.speak(greeting);
   }, []);
+
+  function startVoiceChat() {
+    setVoiceError("");
+    const recognition = createRecognition(settings.language);
+    if (!recognition) {
+      setVoiceError("Voice input isn't supported in this browser. Try the latest Chrome or use the chat keyboard.");
+      return;
+    }
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript?.trim();
+      if (!transcript) {
+        setVoiceError("I didn't catch that. Tap the microphone and try again.");
+        return;
+      }
+      try {
+        sessionStorage.setItem("mitra-voice-draft", transcript);
+        router.push("/chat?voice=1");
+      } catch {
+        setVoiceError("Could not start voice chat. Check that browser storage is enabled.");
+      }
+    };
+    recognition.onerror = (event) => setVoiceError(speechErrorMessage(event.error));
+    recognition.onend = () => setListening(false);
+    setListening(true);
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setVoiceError("Voice input could not start. Check microphone permission and try again.");
+    }
+  }
 
   useEffect(() => {
     const saved = readSettings();
@@ -89,12 +129,16 @@ export default function Home() {
 
   const toggleLanguage = () => {
     const next: AppSettings = { ...settings, language: settings.language === "en-IN" ? "hi-IN" : "en-IN" };
-    localStorage.setItem("mitra-settings", JSON.stringify(next));
-    setSettings(next);
+    try {
+      saveSettings(next);
+      setSettings(next);
+    } catch {
+      setVoiceError("Language preference could not be saved. Check browser storage permissions.");
+    }
   };
 
   return (
-    <main className="app-shell" onPointerDown={() => sayWelcome(settings.language)}>
+    <main className="app-shell">
       <AppHeader />
       <section className="dashboard-hero">
         <div className="hero-copy">
@@ -104,6 +148,13 @@ export default function Home() {
           <Link className="button button-primary hero-cta" href="/chat">
             <MessageCircle size={18} /> Start a conversation <ArrowUpRight size={17} />
           </Link>
+          <div className="voice-actions">
+            <button className={`button button-secondary voice-start ${listening ? "is-listening" : ""}`} onClick={startVoiceChat} disabled={listening}>
+              <Mic size={17} /> {listening ? "Listening… speak now" : "Talk to Yaara"}
+            </button>
+            <button className="greeting-button" onClick={() => sayWelcome(settings.language, true)}><AudioLines size={15} /> Hear Yaara</button>
+          </div>
+          {voiceError && <p className="voice-error" role="alert">{voiceError}</p>}
         </div>
         <div className="orb-stage" aria-label="Animated Yaara AI orb">
           <motion.div

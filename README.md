@@ -32,12 +32,19 @@ The dashboard lives in `src/app/page.tsx`; chat, studio, settings, and privacy a
 
 Set `GEMINI_API_KEY` in `.env.local` or your hosting provider's server-side environment. `GEMINI_MODEL` defaults to `gemini-2.5-flash`. Optional overrides are `GEMINI_IMAGE_MODEL` (defaults to `imagen-4.0-generate-001`) and `GEMINI_VIDEO_MODEL` (overrides the model selected in Studio). Never commit real API keys. Your Gemini API project must have access to the selected models and image-generation endpoint.
 
+For Vercel, open the MITRA AI project, go to **Settings → Environment Variables**, add `GEMINI_API_KEY` for Production (and Preview if needed), then redeploy the latest `main` commit. Without this secret, chat and AI Studio return a clear configuration error and cannot generate AI responses.
+
+For Vercel, open the MITRA AI project, go to **Settings → Environment Variables**, add `GEMINI_API_KEY` for Production (and Preview if needed), then redeploy the latest `main` commit. Without this secret, chat and AI Studio return a clear configuration error and cannot generate AI responses.
+
 ## Features and data
 
 - Chat messages and preferences are saved in browser local storage. The chat API sends submitted conversation context to Google Gemini.
-- Voice uses browser SpeechSynthesis and SpeechRecognition APIs; browser support and speech-provider privacy terms vary.
+- On the dashboard, tap **Talk to Yaara** to grant microphone permission and start a spoken chat; recognized speech is sent automatically and Yaara reads the reply aloud when spoken responses are enabled. **Hear Yaara** retries the greeting after autoplay restrictions. Speech recognition requires HTTPS and a supported browser (typically current Chrome); iOS browsers and embedded Android WebViews have different speech support and may need a native app wrapper.
+- On the dashboard, tap **Talk to Yaara** to grant microphone permission and start a spoken chat; recognized speech is sent automatically and Yaara reads the reply aloud when spoken responses are enabled. **Hear Yaara** retries the greeting after autoplay restrictions. Speech recognition requires HTTPS and a supported browser (typically current Chrome); iOS browsers and embedded Android WebViews have different speech support and may need a native app wrapper.
 - AI image generation and storyboard planning require a configured Gemini API key. Prompts are processed by Google's Gemini or image-generation service. Image/photo/video editing uses your browser; photo and video editor uploads are not sent to MITRA AI.
 - A web app manifest, SVG icon, offline page, and service worker provide a basic installable PWA experience. Offline use is limited to the cached app shell and static assets; AI features require a connection.
+- Video Studio currently produces AI storyboards and local edit previews, not rendered AI video files. Background wake-word listening, phone calls, and reliable alarm delivery require native Android capabilities and are not provided by a browser/PWA.
+- Video Studio currently produces AI storyboards and local edit previews, not rendered AI video files. Background wake-word listening, phone calls, and reliable alarm delivery require native Android capabilities and are not provided by a browser/PWA.
 - `/privacy` describes the app's current data handling. Update it if deployed providers or data practices change.
 
 ## Android Trusted Web Activity

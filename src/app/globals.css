@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: dark;
-  --background: #0b1120;
-  --surface: #111a2c;
-  --surface-raised: #172238;
-  --surface-soft: #131d30;
+  --background: #080d19;
+  --surface: #111b2d;
+  --surface-raised: #17243a;
+  --surface-soft: #101c30;
   --foreground: #f0f3f9;
   --muted: #9aa8bc;
   --faint: #718198;
   --line: rgba(165, 185, 218, 0.13);
-  --accent: #c4b5fd;
-  --accent-strong: #a78bfa;
+  --accent: #43d9ff;
+  --accent-strong: #398bff;
   --success: #8ce2bf;
   --danger: #ff9a9d;
 }
@@ -80,13 +80,19 @@ button { color: inherit; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 650; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
 .button:hover:not(:disabled) { transform: translateY(-1px); }
 .button:disabled { opacity: .48; cursor: not-allowed; }
-.button-primary { background: #8171e8; color: white; box-shadow: 0 5px 18px rgba(112, 93, 220, .2); }
-.button-primary:hover:not(:disabled) { background: #9385f2; }
+.button-primary { background: linear-gradient(110deg, #398bff, #6678f6 60%, #8b5cf6); color: white; box-shadow: 0 5px 18px rgba(57, 139, 255, .2); }
+.button-primary:hover:not(:disabled) { filter: brightness(1.1); }
 .button-secondary { border-color: var(--line); background: var(--surface-raised); color: var(--foreground); }
 .button-secondary:hover { border-color: rgba(167, 139, 250, .4); }
 .button-danger { min-height: 36px; border: 1px solid rgba(255, 125, 130, .22); border-radius: 9px; padding: 0 12px; background: rgba(194, 63, 74, .1); color: var(--danger); font-size: 11px; cursor: pointer; }
 .hero-cta { margin-top: 25px; min-height: 45px; }
 .hero-cta svg:last-child { margin-left: 5px; }
+.voice-actions { display: flex; align-items: center; gap: 12px; margin-top: 11px; }
+.voice-start { min-height: 38px; padding: 0 12px; font-size: 10px; }
+.voice-start.is-listening { border-color: rgba(67, 217, 255, .48); color: var(--accent); }
+.greeting-button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 4px; border: 0; background: none; color: var(--muted); font-size: 10px; cursor: pointer; }
+.greeting-button:hover { color: var(--accent); }
+.voice-error { max-width: 430px !important; margin: 8px 0 0 !important; color: var(--danger) !important; font-size: 10px !important; line-height: 1.5 !important; }
 .orb-stage { position: relative; width: 280px; height: 280px; display: grid; place-items: center; margin-right: 35px; }
 .orb-halo { position: absolute; width: 257px; height: 257px; border-radius: 50%; border: 1px solid rgba(180, 161, 255, .18); box-shadow: 0 0 50px rgba(118, 100, 222, .08), inset 0 0 45px rgba(118, 100, 222, .06); }
 .orb-halo::before, .orb-halo::after { content: ""; position: absolute; inset: 18px; border: 1px solid rgba(120, 213, 232, .13); border-radius: 43% 57% 63% 37% / 43% 45% 55% 57%; }
@@ -164,7 +170,7 @@ button { color: inherit; }
 .chat-composer { display: flex; align-items: end; gap: 7px; margin: 0 clamp(12px, 4vw, 42px); padding: 8px; border: 1px solid var(--line); border-radius: 13px; background: var(--background); }
 .chat-composer textarea { flex: 1; min-height: 36px; max-height: 130px; resize: vertical; padding: 10px 7px; border: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 12px; }
 .chat-composer textarea::placeholder { color: var(--faint); }
-.send-button { width: 37px; height: 37px; display: inline-grid; place-items: center; border: 0; border-radius: 9px; background: #8171e8; color: white; cursor: pointer; }
+.send-button { width: 37px; height: 37px; display: inline-grid; place-items: center; border: 0; border-radius: 9px; background: linear-gradient(110deg, #398bff, #6678f6 60%, #8b5cf6); color: white; cursor: pointer; }
 .send-button:disabled { opacity: .42; cursor: not-allowed; }
 .is-listening { color: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
 .chat-disclaimer { margin: 9px 15px 13px; color: var(--faint); text-align: center; font-size: 9px; }
