@@ -1,69 +1,150 @@
-import Image from "next/image";
+"use client";
+
+import { motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  AudioLines,
+  Image as ImageIcon,
+  Languages,
+  MessageCircle,
+  Settings2,
+  Video,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppHeader } from "./components/AppHeader";
+import { DEFAULT_SETTINGS, readSettings, type AppSettings } from "./lib/settings";
+
+const actions = [
+  {
+    href: "/chat",
+    label: "AI Chat",
+    description: "Think it through with Yaara",
+    icon: MessageCircle,
+    tone: "violet",
+  },
+  {
+    href: "/studio",
+    label: "Image Studio",
+    description: "Create, refine, and edit",
+    icon: ImageIcon,
+    tone: "rose",
+  },
+  {
+    href: "/studio#video",
+    label: "Video Studio",
+    description: "Shape your next story",
+    icon: Video,
+    tone: "cyan",
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    description: "Make MITRA yours",
+    icon: Settings2,
+    tone: "amber",
+  },
+];
 
 export default function Home() {
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const greeted = useRef(false);
+  const greetingTimeout = useRef<number | null>(null);
+
+  const sayWelcome = useCallback((language: AppSettings["language"]) => {
+    if (!("speechSynthesis" in window) || greeted.current || greetingTimeout.current !== null) return;
+    window.speechSynthesis.cancel();
+    const greeting = new SpeechSynthesisUtterance(
+      language === "hi-IN"
+        ? "यारा! आज मैं आपकी कैसे मदद कर सकती हूँ?"
+        : "Yaara! How can I help you today?",
+    );
+    greeting.lang = language;
+    greeting.rate = 0.96;
+    greeting.onstart = () => {
+      greeted.current = true;
+      if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
+      greetingTimeout.current = null;
+    };
+    greeting.onerror = () => {
+      greeted.current = false;
+      if (greetingTimeout.current !== null) window.clearTimeout(greetingTimeout.current);
+      greetingTimeout.current = null;
+    };
+    greetingTimeout.current = window.setTimeout(() => { greetingTimeout.current = null; }, 1500);
+    window.speechSynthesis.speak(greeting);
+  }, []);
+
+  useEffect(() => {
+    const saved = readSettings();
+    const settingsTimer = window.setTimeout(() => setSettings(saved), 0);
+    const greetingTimer = saved.voiceEnabled
+      ? window.setTimeout(() => sayWelcome(saved.language), 350)
+      : undefined;
+    return () => {
+      window.clearTimeout(settingsTimer);
+      if (greetingTimer) window.clearTimeout(greetingTimer);
+    };
+  }, [sayWelcome]);
+
+  const toggleLanguage = () => {
+    const next: AppSettings = { ...settings, language: settings.language === "en-IN" ? "hi-IN" : "en-IN" };
+    localStorage.setItem("mitra-settings", JSON.stringify(next));
+    setSettings(next);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="app-shell" onPointerDown={() => sayWelcome(settings.language)}>
+      <AppHeader />
+      <section className="dashboard-hero">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="status-dot" /> YOUR EVERYDAY AI COMPANION</div>
+          <h1>A little more <span>possible.</span></h1>
+          <p>Meet Yaara — here to make ideas clearer, creative work easier, and everyday tasks lighter.</p>
+          <Link className="button button-primary hero-cta" href="/chat">
+            <MessageCircle size={18} /> Start a conversation <ArrowUpRight size={17} />
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="orb-stage" aria-label="Animated Yaara AI orb">
+          <motion.div
+            className="orb-halo"
+            animate={{ rotate: 360, scale: [1, 1.045, 1] }}
+            transition={{ rotate: { duration: 32, repeat: Infinity, ease: "linear" }, scale: { duration: 5, repeat: Infinity, ease: "easeInOut" } }}
+          />
+          <motion.div
+            className="yaara-orb"
+            animate={{ y: [0, -11, 0], scale: [1, 1.025, 1] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="orb-glow" />
+            <span className="orb-face"><span /><span /></span>
+          </motion.div>
+          <div className="orb-caption"><AudioLines size={15} /> YAARA IS HERE</div>
         </div>
-      </main>
-    </div>
+        <button className="language-toggle" onClick={toggleLanguage} aria-label="Toggle English and Hindi">
+          <Languages size={17} /> {settings.language === "en-IN" ? "English · EN" : "हिन्दी · HI"}
+        </button>
+      </section>
+
+      <section className="action-section">
+        <div className="section-heading">
+          <div><span className="eyebrow">YOUR CREATIVE SPACE</span><h2>What would you like to do?</h2></div>
+          <span className="section-note">A good place to begin</span>
+        </div>
+        <div className="action-grid">
+          {actions.map(({ href, label, description, icon: Icon, tone }, index) => (
+            <motion.div key={label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
+              <Link href={href} className="action-card">
+                <span className={`action-icon ${tone}`}><Icon size={21} /></span>
+                <span className="action-copy"><strong>{label}</strong><small>{description}</small></span>
+                <ArrowUpRight className="action-arrow" size={18} />
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="dashboard-footer"><span>MITRA AI <span className="footer-separator">/</span> by MITRA Technologies</span><Link href="/privacy">Privacy</Link></footer>
+    </main>
   );
 }

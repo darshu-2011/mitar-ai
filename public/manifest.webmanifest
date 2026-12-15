@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "MITRA AI",
+  "short_name": "MITRA",
+  "description": "Yaara, your everyday AI companion by MITRA Technologies.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "categories": ["productivity", "education", "photography"],
+  "icons": [
+    {
+      "src": "/icons/mitra-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

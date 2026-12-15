@@ -1,4 +1,6 @@
-Mitar AI is a [Next.js](https://nextjs.org) application bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MITRA AI
+
+MITRA AI is a responsive AI companion by MITRA Technologies. Yaara provides AI chat and spoken responses, while Creative Studio includes AI image generation, local photo/video editing, and AI storyboard planning.
 
 ## Getting Started
 
@@ -23,19 +25,32 @@ You can start editing the page by modifying `src/app/page.tsx`. The page auto-up
 Copy the example environment file and add project-specific values as integrations are added:
 
 ```bash
-cp .env.example .env.local
+cp -n .env.example .env.local
 ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The dashboard lives in `src/app/page.tsx`; chat, studio, settings, and privacy are available at `/chat`, `/studio`, `/settings`, and `/privacy`.
 
-## Learn More
+Set `GEMINI_API_KEY` in `.env.local` or your hosting provider's server-side environment. `GEMINI_MODEL` defaults to `gemini-2.5-flash`. Optional overrides are `GEMINI_IMAGE_MODEL` (defaults to `imagen-4.0-generate-001`) and `GEMINI_VIDEO_MODEL` (overrides the model selected in Studio). Never commit real API keys. Your Gemini API project must have access to the selected models and image-generation endpoint.
 
-To learn more about Next.js, take a look at the following resources:
+## Features and data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Chat messages and preferences are saved in browser local storage. The chat API sends submitted conversation context to Google Gemini.
+- Voice uses browser SpeechSynthesis and SpeechRecognition APIs; browser support and speech-provider privacy terms vary.
+- AI image generation and storyboard planning require a configured Gemini API key. Prompts are processed by Google's Gemini or image-generation service. Image/photo/video editing uses your browser; photo and video editor uploads are not sent to MITRA AI.
+- A web app manifest, SVG icon, offline page, and service worker provide a basic installable PWA experience. Offline use is limited to the cached app shell and static assets; AI features require a connection.
+- `/privacy` describes the app's current data handling. Update it if deployed providers or data practices change.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Android Trusted Web Activity
+
+`public/.well-known/assetlinks.json` is intentionally a placeholder. Before Play Store release, replace the package name and SHA-256 fingerprint with the actual Android application ID and Play App Signing certificate fingerprint. Until then, Android asset-link verification will not succeed.
+
+## Checks
+
+```bash
+npm install
+npm run lint
+npm run build
+```
 
 ## Deploy on Vercel
 
